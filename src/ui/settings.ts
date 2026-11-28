@@ -158,7 +158,7 @@ export class SettingsView {
       index: '02',
       title: '律动',
       en: 'MOTION',
-      open: true,
+      open: false,
     })
     const effectHead = fieldLabel('效果', 'EFFECT')
     this.effectPicker = el('div', 'effect-picker')
@@ -297,7 +297,7 @@ export class SettingsView {
       },
     )
 
-    const lightSection = panelSection({ index: '03', title: '点阵', en: 'DOTS', open: true })
+    const lightSection = panelSection({ index: '03', title: '点阵', en: 'DOTS', open: false })
     const shapeMount = el('div')
     this.shapeControl = segmented('点形', shapeOptions, store.config.dot.shape, (value) =>
       store.edit((config) => {
@@ -352,7 +352,7 @@ export class SettingsView {
       index: '04',
       title: '画面效果',
       en: 'POST FX',
-      open: true,
+      open: false,
     })
     this.bloomSwitch = switchControl({
       label: 'Bloom 辉光',
@@ -413,7 +413,7 @@ export class SettingsView {
       () => bloomThreshold.set(store.config.postfx.bloom.threshold),
     )
 
-    const colorSection = panelSection({ index: '05', title: '色彩', en: 'COLOR', open: true })
+    const colorSection = panelSection({ index: '05', title: '色彩', en: 'COLOR', open: false })
     this.ramp = new RampEditor(store)
     const paletteHead = fieldLabel('精选色板', 'PALETTES')
     this.paletteMount = el('div', 'palette-grid')

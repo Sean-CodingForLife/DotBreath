@@ -49,17 +49,17 @@
 .preset-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .preset-card {
   position: relative;
   width: 100%;
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  padding: 7px 8px 7px 7px;
+  gap: 9px;
+  padding: 5px 8px 5px 6px;
   border: 1px solid transparent;
   border-radius: 10px;
   text-align: left;
@@ -98,8 +98,8 @@
 
 .preset-thumb {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: 46px;
+  height: 46px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 7px;
   overflow: hidden;
@@ -1185,6 +1185,12 @@
 
 .config-text:focus {
   border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+}
+
+@media (min-width: 1100px) and (max-height: 760px) {
+  .config-text {
+    min-height: 220px;
+  }
 }
 
 .config-meta {

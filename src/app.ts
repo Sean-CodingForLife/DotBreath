@@ -66,6 +66,7 @@ export class App {
   private lastThumbs = 0
   private lastGallery = 0
   private mobilePanel: MobilePanel = 'none'
+  private mobileTrigger: HTMLButtonElement | null = null
   private dropDepth = 0
 
   constructor(mount: HTMLElement) {
@@ -75,7 +76,7 @@ export class App {
       <div class="app" data-mobile-panel="none">
         <header class="topbar"></header>
         <main class="workspace">
-          <aside class="rail rail-left" aria-label="模板库">
+          <aside class="rail rail-left" id="templates-panel" aria-label="模板库">
             <button type="button" class="rail-close rail-close-left" aria-label="关闭模板库">${icon('close')}</button>
             <div class="rail-scroll"></div>
           </aside>
@@ -86,7 +87,7 @@ export class App {
               <div class="timeline-mount"></div>
             </div>
           </section>
-          <aside class="rail rail-right" aria-label="调试面板">
+          <aside class="rail rail-right" id="settings-panel" aria-label="调试面板">
             <button type="button" class="rail-close rail-close-right" aria-label="关闭调节面板">${icon('close')}</button>
             <nav class="panel-tabs" aria-label="调试面板" role="tablist">
               ${TAB_LABELS.map(
@@ -129,7 +130,7 @@ export class App {
       onDice: () => this.rollDice(),
       onShare: () => void this.shareConfig(),
       onExport: (kind) => void this.handleExport(kind),
-      onMobilePanel: (panel) => this.toggleMobilePanel(panel),
+      onMobilePanel: (panel, trigger) => this.toggleMobilePanel(panel, trigger),
     })
     this.stage = new StageView(this.store, stageMount)
     new TransportView(this.store, transportMount)
@@ -176,13 +177,17 @@ export class App {
           window.matchMedia('(max-width: 1099px)').matches &&
           this.mobilePanel !== 'panel'
         ) {
-          this.toggleMobilePanel('panel')
+          this.toggleMobilePanel(
+            'panel',
+            this.root.querySelector<HTMLButtonElement>('.topbar-mobile[data-mobile-panel="panel"]')!,
+          )
         }
       }
     })
     this.bindKeyboard()
     this.bindDrop()
     this.bindHash()
+    matchMedia('(max-width: 1099px)').addEventListener('change', () => this.closeMobilePanel(false))
     this.syncUI()
     this.syncTabs()
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -282,28 +287,44 @@ export class App {
     }
   }
 
-  private toggleMobilePanel(panel: 'templates' | 'panel'): void {
+  private toggleMobilePanel(panel: 'templates' | 'panel', trigger: HTMLButtonElement): void {
     this.topbar.closeMenu()
     if (this.store.view !== 'playground') {
       this.store.setView('playground')
     }
     const next = this.mobilePanel === panel ? 'none' : panel
+    if (next === 'none') {
+      this.closeMobilePanel()
+      return
+    }
+    this.mobileTrigger = trigger
     this.mobilePanel = next
     const app = $<HTMLElement>('.app', this.root)!
     app.dataset.mobilePanel = next
-    const isOpen = next !== 'none'
-    app.classList.toggle('has-drawer', isOpen)
-    $<HTMLElement>('.drawer-backdrop', this.root)!.hidden = !isOpen
+    app.classList.add('has-drawer')
+    $<HTMLElement>('.drawer-backdrop', this.root)!.hidden = false
     this.syncMobile()
+    window.setTimeout(() => {
+      if (this.mobilePanel !== next) return
+      const closeButton = this.root.querySelector<HTMLButtonElement>(
+        next === 'templates' ? '.rail-close-left' : '.rail-close-right',
+      )
+      closeButton?.focus({ preventScroll: true })
+    }, 60)
   }
 
-  private closeMobilePanel(): void {
+  private closeMobilePanel(restoreFocus = true): void {
+    const trigger = this.mobileTrigger
+    this.mobileTrigger = null
     this.mobilePanel = 'none'
     const app = $<HTMLElement>('.app', this.root)!
     app.dataset.mobilePanel = 'none'
     app.classList.remove('has-drawer')
     $<HTMLElement>('.drawer-backdrop', this.root)!.hidden = true
     this.syncMobile()
+    if (restoreFocus && trigger && document.contains(trigger) && trigger.offsetParent !== null) {
+      trigger.focus({ preventScroll: true })
+    }
   }
 
   private syncMobile(): void {
@@ -312,15 +333,47 @@ export class App {
       this.root.querySelectorAll<HTMLButtonElement>('.topbar-mobile'),
     )) {
       const panel = button.dataset.mobilePanel
-      button.classList.toggle(
-        'is-active',
+      const active =
         (panel === 'templates' && this.mobilePanel === 'templates') ||
-          (panel === 'panel' && this.mobilePanel === 'panel'),
+        (panel === 'panel' && this.mobilePanel === 'panel')
+      button.classList.toggle('is-active', active)
+      button.setAttribute('aria-expanded', String(active))
+      button.setAttribute(
+        'aria-label',
+        panel === 'templates'
+          ? active ? '关闭模板库' : '打开模板库'
+          : active ? '关闭调节面板' : '打开调节面板',
       )
     }
     if (this.mobilePanel === 'none') {
       app.classList.remove('has-drawer')
       $<HTMLElement>('.drawer-backdrop', this.root)!.hidden = true
+    }
+  }
+
+  private trapMobileFocus(event: KeyboardEvent): void {
+    const drawer = this.root.querySelector<HTMLElement>(
+      this.mobilePanel === 'templates' ? '.rail-left' : '.rail-right',
+    )
+    if (!drawer) return
+    const focusable = Array.from(
+      drawer.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, a[href], [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((node) => node.offsetParent !== null || node === document.activeElement)
+    if (!focusable.length) return
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    const active = document.activeElement
+    if (!drawer.contains(active)) {
+      event.preventDefault()
+      ;(event.shiftKey ? last : first).focus()
+    } else if (event.shiftKey && active === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault()
+      first.focus()
     }
   }
 
@@ -485,6 +538,10 @@ export class App {
           target.isContentEditable)
       const modalOpen = document.body.classList.contains('modal-open')
       if (modalOpen) return
+      if (event.key === 'Tab' && this.mobilePanel !== 'none') {
+        this.trapMobileFocus(event)
+        return
+      }
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
         if (typing) return

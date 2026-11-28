@@ -120,6 +120,14 @@ describe('UI regressions', () => {
     expect(hint.hidden).toBe(true)
   })
 
+  it('keeps only the grid settings section open by default', () => {
+    const store = new AppStore()
+    const mount = document.createElement('div')
+    new SettingsView(store, mount)
+    const sections = Array.from(mount.querySelectorAll<HTMLDetailsElement>('.panel-section'))
+    expect(sections.map((section) => section.open)).toEqual([true, false, false, false, false])
+  })
+
   it('renders dynamic preset counts in the template rail and gallery', () => {
     const store = new AppStore()
     const templates = document.createElement('div')
@@ -160,6 +168,27 @@ describe('UI regressions', () => {
     items[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     expect(menu.hidden).toBe(true)
     expect(document.activeElement).toBe(trigger)
+  })
+
+  it('exposes mobile drawer controls and passes the trigger back', () => {
+    const store = new AppStore()
+    const mount = document.createElement('div')
+    document.body.append(mount)
+    const onMobilePanel = vi.fn()
+    new TopbarView(store, mount, {
+      onDice: vi.fn(),
+      onShare: vi.fn(),
+      onExport: vi.fn(),
+      onMobilePanel,
+    })
+    const templates = mount.querySelector<HTMLButtonElement>('[data-mobile-panel="templates"]')!
+    const panel = mount.querySelector<HTMLButtonElement>('[data-mobile-panel="panel"]')!
+    expect(templates.getAttribute('aria-controls')).toBe('templates-panel')
+    expect(panel.getAttribute('aria-controls')).toBe('settings-panel')
+    expect(templates.getAttribute('aria-expanded')).toBe('false')
+    expect(panel.getAttribute('aria-expanded')).toBe('false')
+    templates.click()
+    expect(onMobilePanel).toHaveBeenCalledWith('templates', templates)
   })
 
   it('keeps focus state in sync and exposes a touch exit control', () => {

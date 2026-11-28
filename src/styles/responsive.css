@@ -14,12 +14,17 @@
     padding: 14px 13px 26px;
   }
 
+  .workspace-center {
+    --stage-reserve: 290px;
+  }
+
   .center-inner {
     max-width: 700px;
   }
 
   .stage-frame-wrap {
-    width: min(100%, calc(100vh - 332px), 660px);
+    width: min(100%, max(220px, calc(100vh - var(--stage-reserve))), 660px);
+    width: min(100%, max(220px, calc(100cqh - var(--stage-reserve))), 660px);
   }
 
   .stage-name {
@@ -109,6 +114,8 @@
   }
 
   .workspace-center {
+    --stage-reserve: 310px;
+    container-type: normal;
     min-height: calc(100vh - var(--topbar-h));
     min-height: calc(100dvh - var(--topbar-h));
     padding: 18px 20px 26px;

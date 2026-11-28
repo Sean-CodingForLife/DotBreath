@@ -18,7 +18,7 @@ interface TopbarOptions {
   onDice: () => void
   onShare: () => void
   onExport: (kind: ExportKind) => void
-  onMobilePanel: (panel: 'templates' | 'panel') => void
+  onMobilePanel: (panel: 'templates' | 'panel', trigger: HTMLButtonElement) => void
 }
 
 const menuItems: Array<
@@ -72,8 +72,8 @@ export class TopbarView {
           <button type="button" class="icon-btn topbar-icon redo-btn" title="重做 Shift+Ctrl+Z" aria-label="重做">${icon('redo')}</button>
         </div>
         <span class="topbar-sep"></span>
-        <button type="button" class="topbar-mobile" data-mobile-panel="templates" aria-label="打开模板库">模板</button>
-        <button type="button" class="topbar-mobile" data-mobile-panel="panel" aria-label="打开调节面板">调节</button>
+        <button type="button" class="topbar-mobile" data-mobile-panel="templates" aria-label="打开模板库" aria-controls="templates-panel" aria-expanded="false">模板</button>
+        <button type="button" class="topbar-mobile" data-mobile-panel="panel" aria-label="打开调节面板" aria-controls="settings-panel" aria-expanded="false">调节</button>
         <button type="button" class="btn btn-ghost topbar-dice" aria-label="灵感骰子" title="灵感骰子">${icon('shuffle')}<span>灵感骰子</span></button>
         <button type="button" class="btn btn-ghost topbar-share" aria-label="分享链接" title="分享链接">${icon('share')}<span>分享</span></button>
         <div class="export-wrap">
@@ -127,7 +127,7 @@ export class TopbarView {
     $<HTMLButtonElement>('.topbar-share', mount)!.addEventListener('click', options.onShare)
     for (const button of Array.from(mount.querySelectorAll<HTMLButtonElement>('.topbar-mobile'))) {
       button.addEventListener('click', () => {
-        options.onMobilePanel(button.dataset.mobilePanel as 'templates' | 'panel')
+        options.onMobilePanel(button.dataset.mobilePanel as 'templates' | 'panel', button)
       })
     }
 
