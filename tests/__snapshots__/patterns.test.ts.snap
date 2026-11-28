@@ -1,0 +1,89 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`grid patterns > keeps 对 recognizable at low resolution 1`] = `
+"                
+            ████
+          ████  
+        ████    
+  ████████      
+    ████        
+                
+                "
+`;
+
+exports[`grid patterns > keeps 星星 recognizable at low resolution 1`] = `
+"      ████      
+    ████████    
+████████████████
+  ████████████  
+    ████████    
+  ████    ████  
+████        ████
+                "
+`;
+
+exports[`grid patterns > keeps 月亮 recognizable at low resolution 1`] = `
+"    ████████    
+  ████          
+████            
+████            
+████            
+████            
+  ████          
+    ████████    "
+`;
+
+exports[`grid patterns > keeps 爱心 recognizable at low resolution 1`] = `
+"                
+  ████    ████  
+████████████████
+████████████████
+  ████████████  
+    ████████    
+      ████      
+                "
+`;
+
+exports[`grid patterns > keeps 笑脸 recognizable at low resolution 1`] = `
+"    ████████    
+  ████████████  
+████        ████
+████  ████  ████
+████████████████
+████  ████  ████
+  ████████████  
+    ████████    "
+`;
+
+exports[`grid patterns > keeps 错 recognizable at low resolution 1`] = `
+"                
+  ████    ████  
+  ████    ████  
+    ████████    
+    ████████    
+  ████    ████  
+  ████    ████  
+                "
+`;
+
+exports[`grid patterns > keeps 闪电 recognizable at low resolution 1`] = `
+"        ████    
+      ████      
+    ████        
+  ████████      
+      ████      
+    ████        
+  ████          
+████            "
+`;
+
+exports[`grid patterns > keeps 音符 recognizable at low resolution 1`] = `
+"          ████  
+          ████  
+          ████  
+    ████████████
+    ████  ████  
+    ████    ████
+  ████      ████
+                "
+`;
